@@ -60,10 +60,15 @@ export type PlaceIcon =
   | 'car'
   | 'plane';
 
+/** The card colours (see src/theme/tokens.ts). */
+export type Tone = 'terracotta' | 'plum' | 'lavender' | 'sage' | 'teal' | 'navy' | 'mustard' | 'charcoal';
+
 export interface Place {
   id: ID;
   name: string;
   icon: PlaceIcon;
+  /** Its card colour. Older saved places may lack one until the store migrates them. */
+  tone?: Tone;
   latitude: number;
   longitude: number;
   /** Geofence radius in metres. */
@@ -84,7 +89,7 @@ export interface Nudge {
 export type ThemePreference = 'system' | 'light' | 'dark';
 
 /** The colour the buttons, ticks and highlights take. */
-export type Accent = 'blue' | 'green' | 'coral' | 'violet' | 'graphite';
+export type Accent = 'terracotta' | 'plum' | 'teal' | 'forest' | 'indigo';
 
 export type Language = 'en' | 'tr';
 /** `system` follows the phone's language. */
@@ -103,7 +108,7 @@ export interface Settings {
 
 export const DEFAULT_SETTINGS: Settings = {
   theme: 'system',
-  accent: 'blue',
+  accent: 'terracotta',
   language: 'system',
   activeStart: 8 * 60,
   activeEnd: 22 * 60,

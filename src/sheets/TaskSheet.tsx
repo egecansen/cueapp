@@ -5,7 +5,6 @@ import { Check } from '../components/Check';
 import { Button, Field } from '../components/controls';
 import { Row } from '../components/layout';
 import { PlaceChips } from '../components/PlaceChips';
-import { Txt } from '../components/Txt';
 import { useNow } from '../hooks/useNow';
 import { useFmt, useT } from '../i18n';
 import { removeTask, toggleTask } from '../lib/actions';
@@ -34,6 +33,9 @@ export function TaskSheet({ entry, taskId }: { entry: SheetEntry; taskId: ID }) 
 
   const [title, setTitle] = useState(task?.title ?? '');
   const [note, setNote] = useState(task?.note ?? '');
+  // The place and kind chips are many; they open on request, like the reminder editor.
+  const [placesOpen, setPlacesOpen] = useState(false);
+  const places = useStore((s) => s.places);
 
   // Deleted from somewhere else (a notification button, an undo): nothing left to show.
   const gone = !task;
@@ -44,6 +46,10 @@ export function TaskSheet({ entry, taskId }: { entry: SheetEntry; taskId: ID }) 
   if (!task) return null;
 
   const close = () => closeSheet(entry.key);
+  const whereNames = [
+    ...task.placeIds.map((id) => places.find((p) => p.id === id)?.name).filter((n): n is string => !!n),
+    ...(task.kinds ?? []).map((kind) => t.kinds[kind].any),
+  ];
   const snoozed = !task.done && !!task.snoozedUntil && task.snoozedUntil > now;
 
   const editReminder = () => {
@@ -140,10 +146,18 @@ export function TaskSheet({ entry, taskId }: { entry: SheetEntry; taskId: ID }) 
           ) : null}
         </View>
 
-        <View style={{ gap: space.sm }}>
-          <Txt variant="heading" color="textSoft" style={{ paddingHorizontal: 4 }}>
-            {t.task.places}
-          </Txt>
+        <View style={{ backgroundColor: color.field, borderRadius: 18, overflow: 'hidden' }}>
+          <Row
+            icon="pin"
+            title={t.task.places}
+            subtitle={whereNames.length > 0 ? whereNames.join(', ') : t.task.nowhere}
+            chevron
+            onPress={() => setPlacesOpen((open) => !open)}
+            divider={false}
+          />
+        </View>
+
+        {placesOpen ? (
           <PlaceChips
             selected={task.placeIds}
             onChange={(placeIds) => updateTask(taskId, { placeIds })}
@@ -160,7 +174,7 @@ export function TaskSheet({ entry, taskId }: { entry: SheetEntry; taskId: ID }) 
               });
             }}
           />
-        </View>
+        ) : null}
       </View>
     </Sheet>
   );

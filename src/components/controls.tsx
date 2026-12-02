@@ -55,15 +55,15 @@ interface ButtonProps {
 export function Button({ label, onPress, kind = 'primary', icon, disabled, small, accessibilityLabel, style }: ButtonProps) {
   const { color } = useTheme();
   const styles = useStyles(makeStyles);
-  const fill = { primary: color.accent, tinted: color.accentSoft, quiet: color.field, danger: color.danger, dangerQuiet: color.dangerSoft }[kind];
-  const ink = { primary: color.onAccent, tinted: color.accentText, quiet: color.text, danger: color.onDanger, dangerQuiet: color.danger }[kind];
+  const fill = { primary: color.primary, tinted: color.accentSoft, quiet: 'transparent', danger: color.danger, dangerQuiet: color.dangerSoft }[kind];
+  const ink = { primary: color.onPrimary, tinted: color.accentText, quiet: color.text, danger: color.onDanger, dangerQuiet: color.danger }[kind];
   return (
     <Tap
       onPress={onPress}
       disabled={disabled}
       haptic
       accessibilityLabel={accessibilityLabel ?? label}
-      style={[styles.button, small && styles.buttonSmall, { backgroundColor: fill }, style]}
+      style={[styles.button, small && styles.buttonSmall, { backgroundColor: fill }, kind === 'quiet' && { borderWidth: 1.5, borderColor: color.text }, style]}
     >
       {icon ? <Icon name={icon} size={small ? 17 : 19} color={ink} strokeWidth={2.2} /> : null}
       <Txt variant={small ? 'label' : 'button'} numberOfLines={1} style={{ color: ink, fontWeight: '600', flexShrink: 1 }}>
@@ -80,7 +80,7 @@ interface IconButtonProps {
   /** Read by screen readers. */
   label: string;
   onPress: () => void;
-  kind?: 'plain' | 'field' | 'accent' | 'tinted';
+  kind?: 'plain' | 'field' | 'primary' | 'tinted';
   size?: number;
   disabled?: boolean;
   style?: StyleProp<ViewStyle>;
@@ -88,8 +88,8 @@ interface IconButtonProps {
 
 export function IconButton({ icon, label, onPress, kind = 'plain', size = TAP, disabled, style }: IconButtonProps) {
   const { color } = useTheme();
-  const fill = { plain: 'transparent', field: color.field, accent: color.accent, tinted: color.accentSoft }[kind];
-  const ink = { plain: color.textSoft, field: color.text, accent: color.onAccent, tinted: color.accentText }[kind];
+  const fill = { plain: 'transparent', field: color.field, primary: color.primary, tinted: color.accentSoft }[kind];
+  const ink = { plain: color.textSoft, field: color.text, primary: color.onPrimary, tinted: color.accentText }[kind];
   return (
     <Tap
       onPress={onPress}
@@ -123,9 +123,9 @@ interface ChipProps {
 export function Chip({ label, detail, selected, onPress, icon, onClear, clearLabel, accessibilityLabel, on = 'card' }: ChipProps) {
   const { color } = useTheme();
   const styles = useStyles(makeStyles);
-  const ink = selected ? (on === 'field' ? color.onAccent : color.accentText) : color.text;
+  const ink = selected ? color.onPrimary : color.text;
   return (
-    <View style={[styles.chip, { backgroundColor: selected ? (on === 'field' ? color.accent : color.accentSoft) : on === 'field' ? color.card : color.field }]}>
+    <View style={[styles.chip, { backgroundColor: selected ? color.primary : on === 'field' ? color.card : color.field }]}>
       <Tap
         onPress={onPress}
         haptic
@@ -206,7 +206,7 @@ interface SegmentedProps<T extends string> {
 
 /** A row of mutually exclusive choices, all visible at once. */
 export function Segmented<T extends string>({ value, options, onChange }: SegmentedProps<T>) {
-  const { color, scheme } = useTheme();
+  const { color } = useTheme();
   const styles = useStyles(makeStyles);
   // Five or more choices share the width of a phone: slightly smaller text keeps every label whole.
   const dense = options.length >= 5;
@@ -223,18 +223,14 @@ export function Segmented<T extends string>({ value, options, onChange }: Segmen
             accessibilityRole="radio"
             accessibilityState={{ selected, checked: selected }}
             accessibilityLabel={option.label}
-            style={[
-              styles.segment,
-              selected && { backgroundColor: scheme === 'dark' ? color.raised : color.card },
-              selected && shadow(1, scheme),
-            ]}
+            style={[styles.segment, selected ? { backgroundColor: color.primary, borderColor: color.primary } : { borderColor: color.line }]}
           >
             <Txt
               variant="label"
               numberOfLines={1}
               adjustsFontSizeToFit
               minimumFontScale={0.8}
-              style={[{ color: selected ? color.text : color.textSoft, fontWeight: selected ? '600' : '500' }, dense && { fontSize: 13.5, letterSpacing: -0.1 }]}
+              style={[{ color: selected ? color.onPrimary : color.text, fontWeight: selected ? '600' : '500' }, dense && { fontSize: 13.5, letterSpacing: -0.1 }]}
             >
               {option.label}
             </Txt>
@@ -329,7 +325,7 @@ const makeStyles = (theme: Theme) => ({
     justifyContent: 'center' as const,
     gap: space.sm,
   },
-  buttonSmall: { minHeight: 44, paddingHorizontal: space.lg, borderRadius: 14 },
+  buttonSmall: { minHeight: 44, paddingHorizontal: space.lg },
   chip: {
     minHeight: 40,
     borderRadius: radius.pill,
@@ -346,18 +342,13 @@ const makeStyles = (theme: Theme) => ({
     flexShrink: 1,
   },
   chipClear: { width: 30, height: 40, alignItems: 'flex-start' as const, justifyContent: 'center' as const },
-  segmented: {
-    flexDirection: 'row' as const,
-    backgroundColor: theme.color.field,
-    borderRadius: 15,
-    padding: 3,
-    gap: 2,
-  },
+  segmented: { flexDirection: 'row' as const, gap: 6 },
   segment: {
     flex: 1,
-    minHeight: 40,
+    minHeight: 42,
     paddingHorizontal: 4,
-    borderRadius: 12,
+    borderRadius: radius.pill,
+    borderWidth: 1.5,
     alignItems: 'center' as const,
     justifyContent: 'center' as const,
   },

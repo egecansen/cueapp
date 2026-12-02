@@ -28,6 +28,8 @@ interface SwipeRowProps {
   left?: SwipeAction;
   /** The colour of whatever the row sits on, so it hides the strips until dragged. Defaults to a card. */
   surface?: string;
+  /** Corner radius, when the row is a card of its own. */
+  radius?: number;
 }
 
 /**
@@ -35,7 +37,7 @@ interface SwipeRowProps {
  * deletes. Both actions also exist as ordinary buttons (the tick, and Delete
  * in the task's sheet), so the gesture is a shortcut, never the only way.
  */
-export function SwipeRow({ children, right, left, surface }: SwipeRowProps) {
+export function SwipeRow({ children, right, left, surface, radius = 0 }: SwipeRowProps) {
   const { color } = useTheme();
   const x = useRef(new Animated.Value(0)).current;
   const width = useRef(0);
@@ -122,7 +124,7 @@ export function SwipeRow({ children, right, left, surface }: SwipeRowProps) {
   );
 
   return (
-    <View onLayout={onLayout} style={{ overflow: 'hidden' }}>
+    <View onLayout={onLayout} style={{ overflow: 'hidden', borderRadius: radius }}>
       {right ? strip(right, 'left') : null}
       {left ? strip(left, 'right') : null}
       <Animated.View {...pan.panHandlers} style={[{ backgroundColor: surface ?? color.card, transform: [{ translateX: x }] }, WEB_PAN_Y]}>

@@ -22,7 +22,7 @@
     "android": {
       "package": "com.egecansen.cue",
       "adaptiveIcon": {
-        "backgroundColor": "#3F6AE0",
+        "backgroundColor": "#1D1B18",
         "foregroundImage": "./assets/android-icon-foreground.png",
         "monochromeImage": "./assets/android-icon-monochrome.png"
       },
@@ -47,10 +47,10 @@
           "image": "./assets/splash-icon.png",
           "imageWidth": 132,
           "resizeMode": "contain",
-          "backgroundColor": "#ECEFF6",
+          "backgroundColor": "#F2EEE7",
           "dark": {
             "image": "./assets/splash-icon-dark.png",
-            "backgroundColor": "#12151B"
+            "backgroundColor": "#151412"
           }
         }
       ],
@@ -59,7 +59,7 @@
         "expo-notifications",
         {
           "icon": "./assets/notification-icon.png",
-          "color": "#3F6AE0",
+          "color": "#BF4E2E",
           "enableRemoteNotifications": false
         }
       ],

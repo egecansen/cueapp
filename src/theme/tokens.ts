@@ -1,37 +1,44 @@
-import type { Accent } from '../types';
+import type { Accent, Place, Tone } from '../types';
+
+export type { Tone };
 
 /**
  * Colour, spacing and shape. Pure data and arithmetic (no React Native
  * imports), so the contrast of every colour pairing is checked by a unit test.
  *
- * The look: white cards on a canvas that carries a trace of the accent colour,
- * so picking another accent in Settings re-tints the whole app, not just its
- * buttons.
+ * The look: warm paper, near-black ink for everything you press (pills,
+ * buttons, the add button), and a set of earthy card colours ("tones") that
+ * give each place, kind of place and nudge its own colour. One accent colour,
+ * chosen in Settings, marks what is done and what is due now.
  */
 
 export type Scheme = 'light' | 'dark';
 
 export interface Palette {
-  /** The canvas behind the cards. */
+  /** The canvas behind everything. */
   bg: string;
-  /** Cards and the tab bar. */
+  /** Plain cards. */
   card: string;
-  /** Things that float above the cards: sheets, toasts. */
+  /** Things that float above the canvas: sheets, toasts. */
   raised: string;
-  /** Text fields, unselected chips, the track of a segmented control. */
+  /** Text fields and quiet fills. */
   field: string;
   text: string;
   /** Secondary information. Still readable body text. */
   textSoft: string;
   /** Placeholders and decoration only. */
   textFaint: string;
-  /** Hairlines between rows of a card. */
+  /** Hairlines and outlines of unselected pills. */
   line: string;
+  /** What you press: main buttons, selected pills, the add button. Ink in light mode, paper in dark. */
+  primary: string;
+  onPrimary: string;
+  /** Done ticks, switches, what is due now. */
   accent: string;
   onAccent: string;
-  /** A wash of the accent: selected chips, time pills, icon bubbles. */
+  /** A wash of the accent behind accent-coloured text. */
   accentSoft: string;
-  /** The accent as a text colour, on a card or on `accentSoft`. */
+  /** The accent as a text colour on cards and on `accentSoft`. */
   accentText: string;
   danger: string;
   onDanger: string;
@@ -43,10 +50,25 @@ export interface Palette {
   scrim: string;
 }
 
+
+export interface ToneColors {
+  /** A solid card. */
+  fill: string;
+  /** Text and icons on the solid card. */
+  ink: string;
+  /** Secondary text on the solid card. */
+  inkSoft: string;
+  /** A pale version, for icon bubbles on plain cards. */
+  pastel: string;
+  /** Icons on the pale version. */
+  deep: string;
+}
+
 export interface Theme {
   scheme: Scheme;
   accent: Accent;
   color: Palette;
+  tones: Record<Tone, ToneColors>;
 }
 
 /** `#rrggbb` → [r, g, b] */
@@ -75,61 +97,108 @@ export function contrast(a: string, b: string): number {
   return (hi + 0.05) / (lo + 0.05);
 }
 
+const INK = '#1D1B18';
+const PAPER = '#F2EEE7';
+const NIGHT = '#151412';
+
 /** Each accent as it appears on a light and on a dark background. */
 export const ACCENTS: Record<Accent, Record<Scheme, string>> = {
-  blue: { light: '#3F6AE0', dark: '#8FB2FF' },
-  green: { light: '#267D5C', dark: '#6FD3A8' },
-  coral: { light: '#C9472F', dark: '#FF9A85' },
-  violet: { light: '#6C55D9', dark: '#B3A4FF' },
-  graphite: { light: '#3A4252', dark: '#C9D1E0' },
+  terracotta: { light: '#BF4E2E', dark: '#F08C6E' },
+  plum: { light: '#8C4A56', dark: '#E3A3AE' },
+  teal: { light: '#2A7686', dark: '#7FCAD7' },
+  forest: { light: '#4D7539', dark: '#A9D48F' },
+  indigo: { light: '#5459B0', dark: '#AFB3F0' },
 };
 
-export const ACCENT_ORDER: Accent[] = ['blue', 'green', 'coral', 'violet', 'graphite'];
+export const ACCENT_ORDER: Accent[] = ['terracotta', 'plum', 'teal', 'forest', 'indigo'];
+
+/** Card colours. Pale ones carry dark text, deep ones white. */
+const TONE_BASE: Record<Tone, { fill: string; dark: boolean }> = {
+  terracotta: { fill: '#B84A2B', dark: false },
+  plum: { fill: '#86474F', dark: false },
+  lavender: { fill: '#A3A7DE', dark: true },
+  sage: { fill: '#A8CB92', dark: true },
+  teal: { fill: '#2C7888', dark: false },
+  navy: { fill: '#203246', dark: false },
+  mustard: { fill: '#D6C95A', dark: true },
+  charcoal: { fill: '#3B3936', dark: false },
+};
+
+export const TONE_ORDER: Tone[] = ['terracotta', 'plum', 'lavender', 'sage', 'teal', 'navy', 'mustard', 'charcoal'];
+
+/** The ink blended as far towards the card colour as it can go while staying readable (4.6:1). */
+function softest(ink: string, fill: string): string {
+  for (let amount = 0.32; amount > 0; amount -= 0.02) {
+    const candidate = mix(ink, fill, amount);
+    if (contrast(candidate, fill) >= 4.6) return candidate;
+  }
+  return ink;
+}
+
+function tonesFor(scheme: Scheme, card: string): Record<Tone, ToneColors> {
+  const out = {} as Record<Tone, ToneColors>;
+  for (const tone of TONE_ORDER) {
+    const { fill, dark } = TONE_BASE[tone];
+    const ink = dark ? INK : '#FFFFFF';
+    out[tone] = {
+      fill,
+      ink,
+      inkSoft: softest(ink, fill),
+      pastel: scheme === 'light' ? mix(fill, '#FFFFFF', 0.8) : mix(fill, card, 0.72),
+      deep: scheme === 'light' ? mix(fill, '#000000', dark ? 0.45 : 0.12) : mix(fill, '#FFFFFF', dark ? 0.1 : 0.45),
+    };
+  }
+  return out;
+}
 
 function lightPalette(accent: string): Palette {
   return {
-    bg: mix('#F4F5F7', accent, 0.045),
+    bg: PAPER,
     card: '#FFFFFF',
-    raised: '#FFFFFF',
-    field: mix('#EEF0F3', accent, 0.05),
-    text: '#161A22',
-    textSoft: '#556070',
-    textFaint: '#737D8D',
-    line: mix('#E6E8EC', accent, 0.06),
+    raised: '#FBF9F5',
+    field: '#E8E3DA',
+    text: INK,
+    textSoft: '#5E584F',
+    textFaint: '#7D776D',
+    line: '#DCD6CC',
+    primary: INK,
+    onPrimary: '#FFFFFF',
     accent,
     onAccent: '#FFFFFF',
-    accentSoft: mix('#FFFFFF', accent, 0.12),
-    accentText: mix(accent, '#000000', 0.14),
-    danger: '#C23B3B',
+    accentSoft: mix('#FFFFFF', accent, 0.14),
+    accentText: mix(accent, '#000000', 0.12),
+    danger: '#B53A32',
     onDanger: '#FFFFFF',
-    dangerSoft: '#FCEBE9',
-    success: '#1F7A54',
+    dangerSoft: '#F8E4E0',
+    success: '#3D6B2E',
     onSuccess: '#FFFFFF',
     warn: '#7A5200',
-    warnSoft: '#FFF2D2',
-    scrim: 'rgba(16, 20, 30, 0.4)',
+    warnSoft: '#F7EACB',
+    scrim: 'rgba(29, 27, 24, 0.42)',
   };
 }
 
 function darkPalette(accent: string): Palette {
   return {
-    bg: mix('#0E1014', accent, 0.03),
-    card: mix('#191C22', accent, 0.04),
-    raised: mix('#20242C', accent, 0.05),
-    field: mix('#272B34', accent, 0.06),
-    text: '#F2F4F8',
-    textSoft: '#A9B1BF',
-    textFaint: '#7E8797',
-    line: mix('#2C313B', accent, 0.06),
+    bg: NIGHT,
+    card: '#211F1C',
+    raised: '#282622',
+    field: '#302D29',
+    text: '#F4F0E9',
+    textSoft: '#B5AEA4',
+    textFaint: '#857F76',
+    line: '#38352F',
+    primary: '#F4F0E9',
+    onPrimary: NIGHT,
     accent,
-    onAccent: '#0D1220',
-    accentSoft: mix('#191C22', accent, 0.2),
+    onAccent: NIGHT,
+    accentSoft: mix('#211F1C', accent, 0.2),
     accentText: accent,
-    danger: '#FF8F85',
+    danger: '#FF9087',
     onDanger: '#2A0B08',
     dangerSoft: '#3B1D1A',
-    success: '#6FD3A8',
-    onSuccess: '#06281B',
+    success: '#A9D48F',
+    onSuccess: '#13240B',
     warn: '#F2C261',
     warnSoft: '#372D14',
     scrim: 'rgba(0, 0, 0, 0.6)',
@@ -143,7 +212,8 @@ export function themeFor(scheme: Scheme, accent: Accent): Theme {
   let theme = cache.get(key);
   if (!theme) {
     const tone = ACCENTS[accent][scheme];
-    theme = { scheme, accent, color: scheme === 'dark' ? darkPalette(tone) : lightPalette(tone) };
+    const color = scheme === 'dark' ? darkPalette(tone) : lightPalette(tone);
+    theme = { scheme, accent, color, tones: tonesFor(scheme, color.card) };
     cache.set(key, theme);
   }
   return theme;
@@ -151,10 +221,29 @@ export function themeFor(scheme: Scheme, accent: Accent): Theme {
 
 export const space = { xs: 4, sm: 8, md: 12, lg: 16, xl: 20, xxl: 28 } as const;
 
-export const radius = { card: 22, sheet: 30, field: 16, button: 18, pill: 999 } as const;
+export const radius = { card: 22, sheet: 30, field: 16, button: 999, pill: 999 } as const;
 
 /** The smallest thing a thumb is asked to hit. */
 export const TAP = 48;
 
-/** Splash and icon background, fixed at build time (the default accent). */
-export const BRAND = { light: themeFor('light', 'blue').color.bg, dark: themeFor('dark', 'blue').color.bg, accent: ACCENTS.blue.light };
+/** Splash and icon colours, fixed at build time. */
+export const BRAND = { light: PAPER.toLowerCase(), dark: NIGHT.toLowerCase(), icon: INK.toLowerCase(), accent: ACCENTS.terracotta.light.toLowerCase() };
+
+/** A place's card colour: its own, or a stable stand-in for one saved before places had colours. */
+export function placeTone(place: Place): Tone {
+  return place.tone ?? toneForId(place.id);
+}
+
+/** The colour for a new place: the least used one, so neighbouring cards differ. */
+export function freshTone(places: Place[]): Tone {
+  const used = new Map<Tone, number>(TONE_ORDER.map((tone) => [tone, 0]));
+  for (const place of places) used.set(placeTone(place), (used.get(placeTone(place)) ?? 0) + 1);
+  return TONE_ORDER.reduce((best, tone) => ((used.get(tone) ?? 0) < (used.get(best) ?? 0) ? tone : best), TONE_ORDER[0]);
+}
+
+/** A stable colour for something that has an id but no colour of its own. */
+export function toneForId(id: string): Tone {
+  let h = 0;
+  for (let i = 0; i < id.length; i++) h = (h * 31 + id.charCodeAt(i)) >>> 0;
+  return TONE_ORDER[h % TONE_ORDER.length];
+}

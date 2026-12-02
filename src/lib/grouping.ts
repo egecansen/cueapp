@@ -63,3 +63,62 @@ export function groupTasks(tasks: Task[], hours: ActiveHours, now: number): Task
 }
 
 const missedAt = (task: Task) => (task.schedule?.kind === 'once' ? task.schedule.at : 0);
+
+// ------------------------------------------------------------------ day view
+
+/** One reminder that falls on a given day. */
+export interface DayReminder {
+  task: Task;
+  at: number;
+}
+
+const dayStart = (ts: number) => {
+  const d = new Date(ts);
+  d.setHours(0, 0, 0, 0);
+  return d.getTime();
+};
+const nextDayStart = (ts: number) => {
+  const d = new Date(dayStart(ts));
+  d.setDate(d.getDate() + 1); // not +24 h: days around a clock change are 23 or 25 hours long
+  return d.getTime();
+};
+
+/**
+ * The open tasks that remind on the day containing `day`, each at its first
+ * time that day, soonest first. Only times still ahead of `now` count, so
+ * today shows what is left of it.
+ */
+export function remindersOn(tasks: Task[], hours: ActiveHours, day: number, now: number): DayReminder[] {
+  const start = dayStart(day);
+  const end = nextDayStart(day);
+  if (end <= now) return [];
+  const from = Math.max(start - 1, now);
+  const found: DayReminder[] = [];
+  for (const task of tasks) {
+    if (task.done) continue;
+    const times: number[] = [];
+    if (task.snoozedUntil && task.snoozedUntil > from && task.snoozedUntil < end) times.push(task.snoozedUntil);
+    if (task.schedule) {
+      const t = nextOccurrence(task.schedule, hours, from);
+      if (t !== null && t < end) times.push(t);
+    }
+    if (times.length) found.push({ task, at: Math.min(...times) });
+  }
+  return found.sort((a, b) => a.at - b.at);
+}
+
+/** The start of each of the `count` days from today on, for the day strip. */
+export function nextDays(now: number, count = 7): number[] {
+  const days: number[] = [];
+  let day = dayStart(now);
+  for (let i = 0; i < count; i++) {
+    days.push(day);
+    day = nextDayStart(day);
+  }
+  return days;
+}
+
+/** The soonest open task that reminds by time: the "up next" card. */
+export function upNext(groups: TaskGroups): TaskView | null {
+  return groups.today[0] ?? groups.upcoming[0] ?? null;
+}

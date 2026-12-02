@@ -4,7 +4,7 @@ import { View } from 'react-native';
 import { Field, IconButton } from '../components/controls';
 import { Icon } from '../components/Icon';
 import { Divider } from '../components/layout';
-import { formatRadius, KIND_ICONS } from '../components/placeIcons';
+import { formatRadius, KIND_ICONS, KIND_TONES } from '../components/placeIcons';
 import { TaskRow } from '../components/TaskRow';
 import { Txt } from '../components/Txt';
 import { useNow } from '../hooks/useNow';
@@ -26,7 +26,7 @@ const LETTERS = 'ABCDEFGH';
 
 /** "Any pharmacy": what is waiting for one, and which ones nearby the phone is watching. */
 export function KindSheet({ entry, placeKind }: { entry: SheetEntry; placeKind: PlaceKind }) {
-  const { color } = useTheme();
+  const { color, tones } = useTheme();
   const t = useT();
   const fmt = useFmt();
   const now = useNow();
@@ -90,7 +90,7 @@ export function KindSheet({ entry, placeKind }: { entry: SheetEntry; placeKind: 
             style={{ flex: 1 }}
           />
           {title ? (
-            <IconButton icon="send" label={t.common.add} kind="accent" size={52} onPress={add} />
+            <IconButton icon="send" label={t.common.add} kind="primary" size={52} onPress={add} />
           ) : (
             <IconButton icon="down" label={t.common.close} kind="field" size={52} onPress={() => closeSheet(entry.key)} />
           )}
@@ -99,8 +99,8 @@ export function KindSheet({ entry, placeKind }: { entry: SheetEntry; placeKind: 
     >
       <View style={{ gap: space.lg }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: 4 }}>
-          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: color.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={KIND_ICONS[placeKind]} size={24} color={color.accentText} strokeWidth={2} />
+          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: tones[KIND_TONES[placeKind]].fill, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={KIND_ICONS[placeKind]} size={24} color={tones[KIND_TONES[placeKind]].ink} strokeWidth={2} />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Txt variant="title" numberOfLines={1} accessibilityRole="header">
@@ -132,6 +132,7 @@ export function KindSheet({ entry, placeKind }: { entry: SheetEntry; placeKind: 
                     now={now}
                     fmt={fmt}
                     hidePlaces
+                    variant="plain"
                     surface={color.field}
                     onOpen={(taskId) => {
                       dismissKeyboard();

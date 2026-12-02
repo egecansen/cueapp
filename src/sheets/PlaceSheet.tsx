@@ -15,14 +15,14 @@ import { success } from '../lib/haptics';
 import { dismissKeyboard } from '../lib/keyboard';
 import { useStore } from '../store/store';
 import { useTheme } from '../theme/ThemeProvider';
-import { space } from '../theme/tokens';
+import { space, placeTone } from '../theme/tokens';
 import type { ID } from '../types';
 import { Sheet } from './Sheet';
 import { closeSheet, openSheet, type SheetEntry } from './store';
 
 /** A saved place: what is waiting there, and a field to add more. */
 export function PlaceSheet({ entry, placeId }: { entry: SheetEntry; placeId: ID }) {
-  const { color } = useTheme();
+  const { color, tones } = useTheme();
   const t = useT();
   const fmt = useFmt();
   const now = useNow();
@@ -72,7 +72,7 @@ export function PlaceSheet({ entry, placeId }: { entry: SheetEntry; placeId: ID 
           />
           {/* With nothing typed there is nothing to add, so the same button puts the sheet away. */}
           {title ? (
-            <IconButton icon="send" label={t.common.add} kind="accent" size={52} onPress={add} />
+            <IconButton icon="send" label={t.common.add} kind="primary" size={52} onPress={add} />
           ) : (
             <IconButton icon="down" label={t.common.close} kind="field" size={52} onPress={() => closeSheet(entry.key)} />
           )}
@@ -81,8 +81,8 @@ export function PlaceSheet({ entry, placeId }: { entry: SheetEntry; placeId: ID 
     >
       <View style={{ gap: space.lg }}>
         <View style={{ flexDirection: 'row', alignItems: 'center', gap: space.md, paddingHorizontal: 4 }}>
-          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: color.accentSoft, alignItems: 'center', justifyContent: 'center' }}>
-            <Icon name={PLACE_ICONS[place.icon]} size={24} color={color.accentText} strokeWidth={2} />
+          <View style={{ width: 52, height: 52, borderRadius: 26, backgroundColor: tones[placeTone(place)].fill, alignItems: 'center', justifyContent: 'center' }}>
+            <Icon name={PLACE_ICONS[place.icon]} size={24} color={tones[placeTone(place)].ink} strokeWidth={2} />
           </View>
           <View style={{ flex: 1, minWidth: 0 }}>
             <Txt variant="title" numberOfLines={1} accessibilityRole="header">
@@ -121,6 +121,7 @@ export function PlaceSheet({ entry, placeId }: { entry: SheetEntry; placeId: ID 
                     now={now}
                     fmt={fmt}
                     hidePlaces
+                    variant="plain"
                     surface={color.field}
                     onOpen={(taskId) => {
                       dismissKeyboard();

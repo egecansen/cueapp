@@ -18,7 +18,9 @@ export function useInsets(): EdgeInsets {
 // ---------------------------------------------------------------- TabScreen
 
 interface TabScreenProps {
-  title: string;
+  title?: string;
+  /** Replaces the standard title block (the To do tab draws its own). */
+  header?: ReactNode;
   /** A quiet line above the title, e.g. today's date. */
   above?: string;
   /** One sentence under the title. */
@@ -30,7 +32,7 @@ interface TabScreenProps {
  * One of the four tabs. The tall title is deliberate: it pushes the first rows
  * down the screen, towards the hand, and nothing in it needs to be tapped.
  */
-export function TabScreen({ title, above, below, children }: TabScreenProps) {
+export function TabScreen({ title, header, above, below, children }: TabScreenProps) {
   const { color } = useTheme();
   const insets = useInsets();
   const styles = useStyles(makeStyles);
@@ -48,6 +50,7 @@ export function TabScreen({ title, above, below, children }: TabScreenProps) {
       keyboardShouldPersistTaps="handled"
       showsVerticalScrollIndicator={false}
     >
+      {header ?? (
       <View style={styles.header}>
         {above ? (
           <Txt variant="secondary" color="textSoft">
@@ -63,6 +66,7 @@ export function TabScreen({ title, above, below, children }: TabScreenProps) {
           </Txt>
         ) : null}
       </View>
+      )}
       {children}
     </ScrollView>
   );
@@ -194,8 +198,8 @@ interface BannerProps {
 export function Banner({ tone = 'warn', icon, title, body, action }: BannerProps) {
   const { color } = useTheme();
   const styles = useStyles(makeStyles);
-  const fill = tone === 'warn' ? color.warnSoft : color.accentSoft;
-  const ink = tone === 'warn' ? color.warn : color.accentText;
+  const fill = tone === 'warn' ? color.warnSoft : color.card;
+  const ink = tone === 'warn' ? color.warn : color.textSoft;
   return (
     <View style={[styles.banner, { backgroundColor: fill }]} accessibilityRole="alert">
       <View style={{ flexDirection: 'row', gap: space.md }}>
@@ -242,7 +246,7 @@ export function CueMark({ size = 60, surface }: { size?: number; surface?: strin
           height: ring,
           borderRadius: ring / 2,
           borderWidth: Math.max(3, size / 11),
-          borderColor: color.accent,
+          borderColor: color.primary,
         }}
       />
       <View

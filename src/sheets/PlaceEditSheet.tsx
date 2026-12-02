@@ -17,8 +17,8 @@ import { requestLocationWhileUsing, requestNotifications, usePermissions } from 
 import { currentPosition, describeAddress, searchAddress, type Coords } from '../lib/placeLookup';
 import { useStore } from '../store/store';
 import { useTheme } from '../theme/ThemeProvider';
-import { space } from '../theme/tokens';
-import type { ID, PlaceIcon } from '../types';
+import { freshTone, placeTone, space, TONE_ORDER } from '../theme/tokens';
+import type { ID, PlaceIcon, Tone } from '../types';
 import { Sheet, SheetActions } from './Sheet';
 import { closeSheet, type SheetEntry } from './store';
 
@@ -43,7 +43,7 @@ interface PlaceEditSheetProps {
  * on a panel at the bottom, which rides up with the keyboard.
  */
 export function PlaceEditSheet({ entry, placeId, onSaved }: PlaceEditSheetProps) {
-  const { color, scheme } = useTheme();
+  const { color, scheme, tones } = useTheme();
   const t = useT();
   const insets = useInsets();
   const keyboard = useKeyboardMotion();
@@ -61,6 +61,8 @@ export function PlaceEditSheet({ entry, placeId, onSaved }: PlaceEditSheetProps)
   /** Once the user picks an icon, typing a name no longer changes it. */
   const [iconPicked, setIconPicked] = useState(!!existing);
   const [radius, setRadius] = useState(existing?.radius ?? 150);
+  const allPlaces = useStore((s) => s.places);
+  const [tone, setTone] = useState<Tone>(() => (existing ? placeTone(existing) : freshTone(allPlaces)));
   const [coords, setCoords] = useState<Coords | null>(
     existing ? { latitude: existing.latitude, longitude: existing.longitude } : Platform.OS === 'web' ? PREVIEW_POINT : null,
   );
@@ -128,7 +130,7 @@ export function PlaceEditSheet({ entry, placeId, onSaved }: PlaceEditSheetProps)
     setBusy('saving');
     const moved = !existing || existing.latitude !== coords.latitude || existing.longitude !== coords.longitude;
     const address = moved ? await withTimeout(describeAddress(coords), '', 1500) : existing.address;
-    const fields = { name: name.trim(), icon, radius, address, ...coords };
+    const fields = { name: name.trim(), icon, tone, radius, address, ...coords };
     let savedId = placeId;
     if (placeId) updatePlace(placeId, fields);
     else savedId = addPlace(fields).id;
@@ -243,6 +245,26 @@ export function PlaceEditSheet({ entry, placeId, onSaved }: PlaceEditSheetProps)
                 </ScrollView>
               </View>
 
+              <View style={{ flexDirection: 'row', justifyContent: 'space-between' }} accessibilityRole="radiogroup" accessibilityLabel={t.place.colour}>
+                {TONE_ORDER.map((option) => {
+                  const selected = option === tone;
+                  return (
+                    <Tap
+                      key={option}
+                      haptic
+                      hitSlop={3}
+                      accessibilityRole="radio"
+                      accessibilityLabel={t.place.tones[option]}
+                      accessibilityState={{ selected, checked: selected }}
+                      onPress={() => setTone(option)}
+                      style={{ width: 38, height: 38, borderRadius: 19, borderWidth: 2, borderColor: selected ? color.text : 'transparent', alignItems: 'center', justifyContent: 'center' }}
+                    >
+                      <View style={{ width: 28, height: 28, borderRadius: 14, backgroundColor: tones[option].fill }} />
+                    </Tap>
+                  );
+                })}
+              </View>
+
               <ScrollView horizontal showsHorizontalScrollIndicator={false} contentContainerStyle={{ gap: space.sm }} accessibilityLabel={t.place.icon}>
                 {PLACE_ICON_ORDER.map((option) => {
                   const selected = option === icon;
@@ -263,10 +285,10 @@ export function PlaceEditSheet({ entry, placeId, onSaved }: PlaceEditSheetProps)
                         borderRadius: 23,
                         alignItems: 'center',
                         justifyContent: 'center',
-                        backgroundColor: selected ? color.accent : color.field,
+                        backgroundColor: selected ? tones[tone].fill : color.field,
                       }}
                     >
-                      <Icon name={PLACE_ICONS[option]} size={21} color={selected ? color.onAccent : color.textSoft} strokeWidth={2} />
+                      <Icon name={PLACE_ICONS[option]} size={21} color={selected ? tones[tone].ink : color.textSoft} strokeWidth={2} />
                     </Tap>
                   );
                 })}
