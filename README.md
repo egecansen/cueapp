@@ -7,7 +7,9 @@ A to-do list that reminds you by time and by place. One codebase for Android and
 - **Places**: save a market, a mall or home. Tasks attached to a place alert you when you arrive.
 - **Any place of a kind**: tie a task to *any* pharmacy, ATM, bank, supermarket, bakery, mall, fuel station, post office or hardware store, and Cue reminds you near whichever one you pass. "Buy vitamins" pops up next to the first pharmacy you walk by.
 - **English and Turkish.** The app follows the phone's language and can be switched in Settings. Notifications and their buttons follow too.
-- **Light, dark or automatic theme, and five accent colours.**
+- **A calm To do tab**: today's date in large type, the next reminder on its own card (tick it there or tap to open), and a seven-day strip. Tap a day to see only what is due then.
+- **A colour for every place.** Each saved place gets its own card colour, chosen when you save it and changeable later; kinds of place have fixed colours.
+- **Light, dark or automatic theme, and five accent colours** (terracotta, plum, teal, forest, indigo) for ticks, switches and today's date. Main buttons stay ink black (paper white in dark mode).
 - Your lists stay on the phone. There is no account and no server. The one thing that leaves the device is the rough area you are in, sent to OpenStreetMap to find spots for "any pharmacy" and the like (see below).
 
 ## Built for one hand
@@ -19,7 +21,7 @@ Everything you tap is in the lower half of the screen.
 - A sheet closes with its own button, a tap outside it, a pull down on its handle, or the Android back gesture.
 - Quick add stays open after each task, so a shopping list is type, send, type, send.
 - Swipe a task right to complete it and left to delete it. Both offer Undo, and both also exist as ordinary buttons.
-- The large title at the top of each tab is deliberate: it holds nothing to tap and pushes the first rows down towards the thumb.
+- The large date and titles at the top of each tab are deliberate: they hold nothing to tap and push the first rows down towards the thumb.
 
 ## Try it
 
@@ -99,7 +101,7 @@ These are the behaviours that only a real phone can prove. None of them has been
 | 15 | With location on **Always**, close the app and walk past a pharmacy. | "Pharmacy nearby" with the pharmacy's name and the task, within a few minutes. Walking past a second one within the hour stays quiet. |
 | 16 | Travel a few kilometres (a bus or metro ride), close the app, then walk past a pharmacy there. | It still alerts: leaving the wide circle made Cue choose the pharmacies near the new spot. If it does not, open Places > Pharmacy and check the count. |
 | 11 | Settings > Language > Türkçe. | The whole app switches at once. Notifications scheduled from then on, their Done and Snooze buttons and (on Android) the notification channel names are in Turkish. |
-| 12 | Settings > Theme and Colour. | The whole app follows, including the date and time pickers. |
+| 12 | Settings > Theme and Colour. | The whole app follows, including the date and time pickers. Ticks, switches and today's date take the colour; main buttons stay black (white in dark mode). |
 | 13 | Swipe a task right, then another left. Pull a sheet down by its handle. On Android, use the back gesture with a sheet open. | Done, deleted (each with Undo), sheet closed, sheet closed. |
 
 ## How the alerts work, and their limits
