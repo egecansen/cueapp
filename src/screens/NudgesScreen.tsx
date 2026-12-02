@@ -1,8 +1,8 @@
-import { Fragment } from 'react';
 import { View } from 'react-native';
 
 import { Toggle } from '../components/controls';
-import { Divider, EmptyState, Section, TabScreen } from '../components/layout';
+import { EmptyState, TabScreen } from '../components/layout';
+import { CARD_GAP } from '../components/TaskRow';
 import { Tap } from '../components/Tap';
 import { Txt } from '../components/Txt';
 import { useNow } from '../hooks/useNow';
@@ -28,29 +28,30 @@ export function NudgesScreen() {
       {nudges.length === 0 ? (
         <EmptyState title={t.nudges.emptyTitle} body={t.nudges.emptyBody} action={{ label: t.nudges.add, icon: 'plus', onPress: () => openSheet({ kind: 'nudge' }) }} />
       ) : (
-        <Section>
-          {nudges.map((nudge, index) => {
+        <View style={{ gap: CARD_GAP }}>
+          {nudges.map((nudge) => {
             const name = nudge.label || t.notify.nudgeTitle;
+            const ink = nudge.enabled ? color.text : color.textSoft;
             return (
-              <Fragment key={nudge.id}>
-                <View style={{ flexDirection: 'row', alignItems: 'center', paddingRight: space.lg }}>
-                  <Tap
-                    onPress={() => openSheet({ kind: 'nudge', nudgeId: nudge.id })}
-                    haptic
-                    hitSlop={0}
-                    accessibilityLabel={t.nudges.open(name)}
-                    style={{ flex: 1, minWidth: 0, minHeight: 76, paddingLeft: space.lg, paddingVertical: space.md, gap: 2, opacity: nudge.enabled ? 1 : 0.55 }}
-                  >
-                    <Txt variant="clock" style={{ color: nudge.enabled ? color.text : color.textSoft }}>
-                      {clockLabel(nudge.schedule, fmt)}
-                    </Txt>
-                    <Txt variant="body" numberOfLines={1}>
-                      {name}
-                    </Txt>
-                    <Txt variant="secondary" color="textSoft" numberOfLines={1}>
-                      {nudge.enabled ? repeatLabel(nudge.schedule, fmt, now) : t.nudges.paused}
-                    </Txt>
-                  </Tap>
+              <View key={nudge.id} style={{ backgroundColor: color.card, borderRadius: 24, flexDirection: 'row', alignItems: 'stretch', overflow: 'hidden' }}>
+                <Tap
+                  onPress={() => openSheet({ kind: 'nudge', nudgeId: nudge.id })}
+                  haptic
+                  hitSlop={0}
+                  accessibilityLabel={t.nudges.open(name)}
+                  style={{ flex: 1, minWidth: 0, minHeight: 84, paddingHorizontal: space.xl, paddingVertical: space.md, gap: 2 }}
+                >
+                  <Txt variant="clock" style={{ color: ink }}>
+                    {clockLabel(nudge.schedule, fmt)}
+                  </Txt>
+                  <Txt variant="body" numberOfLines={2} style={{ color: ink }}>
+                    {name}
+                  </Txt>
+                  <Txt variant="secondary" color="textSoft" numberOfLines={1}>
+                    {nudge.enabled ? repeatLabel(nudge.schedule, fmt, now) : t.nudges.paused}
+                  </Txt>
+                </Tap>
+                <View style={{ justifyContent: 'center', paddingHorizontal: space.lg }}>
                   <Toggle
                     value={nudge.enabled}
                     label={t.nudges.toggle(name)}
@@ -60,11 +61,10 @@ export function NudgesScreen() {
                     }}
                   />
                 </View>
-                {index < nudges.length - 1 ? <Divider /> : null}
-              </Fragment>
+              </View>
             );
           })}
-        </Section>
+        </View>
       )}
     </TabScreen>
   );
