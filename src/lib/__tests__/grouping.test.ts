@@ -1,4 +1,4 @@
-import { groupTasks, viewTask } from '../grouping';
+import { groupTasks, nextDays, remindersOn, upNext, viewTask } from '../grouping';
 import type { Task } from '../../types';
 
 const HOURS = { activeStart: 8 * 60, activeEnd: 22 * 60 };
@@ -88,5 +88,47 @@ describe('viewTask', () => {
   it('takes the earlier of a snooze and the regular schedule', () => {
     const view = viewTask(task('a', { schedule: { kind: 'daily', hour: 11, minute: 0 }, snoozedUntil: at(1, 15) }), HOURS, NOW);
     expect(view.next).toBe(at(1, 11));
+  });
+});
+
+describe('remindersOn', () => {
+  const tasks = [
+    task('noonToday', { schedule: { kind: 'once', at: at(1, 12) } }),
+    task('pastToday', { schedule: { kind: 'once', at: at(1, 8) } }),
+    task('daily9', { schedule: { kind: 'daily', hour: 9, minute: 0 } }),
+    task('fridays', { schedule: { kind: 'weekly', weekdays: [6], hour: 18, minute: 30 } }),
+    task('snoozedThu', { snoozedUntil: at(3, 7, 15) }),
+    task('placeOnly', { placeIds: ['p'] }),
+    task('doneDaily', { done: true, schedule: { kind: 'daily', hour: 10, minute: 0 } }),
+  ];
+  const names = (list: { task: Task; at: number }[]) => list.map((r) => `${r.task.id}@${new Date(r.at).getDate()} ${new Date(r.at).getHours()}:${String(new Date(r.at).getMinutes()).padStart(2, '0')}`);
+
+  it('lists what is left of today, soonest first', () => {
+    // 10:12 now: 08:00 and 09:00 have passed
+    expect(names(remindersOn(tasks, HOURS, NOW, NOW))).toEqual(['noonToday@1 12:00']);
+  });
+
+  it('lists a later day from its start', () => {
+    // Thursday 3 December
+    expect(names(remindersOn(tasks, HOURS, at(3, 15), NOW))).toEqual(['snoozedThu@3 7:15', 'daily9@3 9:00']);
+    // Friday 4 December
+    expect(names(remindersOn(tasks, HOURS, at(4, 0), NOW))).toEqual(['daily9@4 9:00', 'fridays@4 18:30']);
+  });
+
+  it('shows nothing for a day already over', () => {
+    expect(remindersOn(tasks, HOURS, at(1, 0) - 3_600_000, NOW)).toEqual([]);
+  });
+
+  it('gives seven consecutive days starting today, at midnight', () => {
+    const days = nextDays(NOW);
+    expect(days).toHaveLength(7);
+    expect(days.map((d) => new Date(d).getDate())).toEqual([1, 2, 3, 4, 5, 6, 7]);
+    expect(days.every((d) => new Date(d).getHours() === 0)).toBe(true);
+  });
+
+  it('picks the next reminder', () => {
+    const groups = groupTasks(tasks, HOURS, NOW);
+    expect(upNext(groups)?.task.id).toBe('noonToday');
+    expect(upNext(groupTasks([task('x')], HOURS, NOW))).toBeNull();
   });
 });

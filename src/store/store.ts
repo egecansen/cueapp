@@ -3,7 +3,8 @@ import { create } from 'zustand';
 import { createJSONStorage, persist } from 'zustand/middleware';
 
 import { deviceLanguage, resolveLanguage } from '../i18n/device';
-import { DEFAULT_SETTINGS, type ID, type Language, type Nudge, type Place, type PlaceKind, type Schedule, type Settings, type Task } from '../types';
+import { freshTone, TONE_ORDER } from '../theme/tokens';
+import { DEFAULT_SETTINGS, type Accent, type ID, type Tone, type Language, type Nudge, type Place, type PlaceKind, type Schedule, type Settings, type Task } from '../types';
 import { sampleData } from './seed';
 import { storage } from './storage';
 
@@ -22,6 +23,7 @@ export interface NewPlace {
   longitude: number;
   radius: number;
   address?: string;
+  tone?: Tone;
 }
 
 export interface NewNudge {
@@ -130,6 +132,7 @@ export const useStore = create<Store>()(
           longitude: input.longitude,
           radius: input.radius,
           address: input.address?.trim() ?? '',
+          tone: input.tone ?? freshTone(get().places),
           createdAt: Date.now(),
         };
         set((s) => ({ places: [...s.places, place] }));
@@ -193,12 +196,20 @@ export const useStore = create<Store>()(
     }),
     {
       name: 'cue.store',
-      version: 2,
+      version: 4,
       storage: createJSONStorage(() => storage),
-      // 1 -> 2: tasks gained `kinds`.
+      // 1 -> 2: tasks gained `kinds`. 2 -> 3: the accent colours were replaced. 3 -> 4: places gained a colour.
       migrate: (persisted) => {
         const data = (persisted ?? {}) as Partial<Data>;
-        return { ...data, tasks: (data.tasks ?? []).map((task) => ({ ...task, kinds: task.kinds ?? [] })) } as Data;
+        const old: Record<string, Accent> = { blue: 'indigo', green: 'forest', coral: 'terracotta', violet: 'plum', graphite: 'terracotta' };
+        const accent = data.settings?.accent as string | undefined;
+        return {
+          ...data,
+          tasks: (data.tasks ?? []).map((task) => ({ ...task, kinds: task.kinds ?? [] })),
+          // Given in turn, so places saved side by side get different colours.
+          places: (data.places ?? []).map((place, index) => ({ ...place, tone: place.tone ?? TONE_ORDER[index % TONE_ORDER.length] })),
+          ...(data.settings ? { settings: { ...data.settings, accent: (accent && old[accent]) || data.settings.accent } } : null),
+        } as Data;
       },
       partialize: ({ tasks, places, nudges, settings }) => ({ tasks, places, nudges, settings }),
       // Settings gained over time fall back to their defaults.

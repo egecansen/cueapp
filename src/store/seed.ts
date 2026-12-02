@@ -65,10 +65,11 @@ export function sampleData(now: number, language: Language): { tasks: Task[]; pl
   soon.setMinutes(soon.getMinutes() < 30 ? 0 : 30, 0, 0);
   if (soon.getHours() < 8) soon.setHours(10, 0, 0, 0);
 
-  const place = (id: string, name: string, icon: Place['icon'], latitude: number, longitude: number, radius: number, age: number): Place => ({
+  const place = (id: string, name: string, icon: Place['icon'], tone: Place['tone'], latitude: number, longitude: number, radius: number, age: number): Place => ({
     id,
     name,
     icon,
+    tone,
     latitude,
     longitude,
     radius,
@@ -77,9 +78,9 @@ export function sampleData(now: number, language: Language): { tasks: Task[]; pl
   });
 
   const places: Place[] = [
-    place('pmarket', text.market, 'cart', 40.9903, 29.0291, 150, 9000),
-    place('pmall', text.mall, 'bag', 40.9998, 29.0336, 250, 8000),
-    place('phome', text.home, 'home', 40.9861, 29.0368, 100, 7000),
+    place('pmarket', text.market, 'cart', 'sage', 40.9903, 29.0291, 150, 9000),
+    place('pmall', text.mall, 'bag', 'plum', 40.9998, 29.0336, 250, 8000),
+    place('phome', text.home, 'home', 'charcoal', 40.9861, 29.0368, 100, 7000),
   ];
 
   const task = (id: string, title: string, age: number, extra: Partial<Task> = {}): Task => ({
