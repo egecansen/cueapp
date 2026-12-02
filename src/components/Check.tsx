@@ -12,12 +12,14 @@ interface CheckProps {
   onToggle: () => void;
   /** Read by screen readers, e.g. 'Mark "Buy milk" as done'. */
   label: string;
+  /** Ring colour while not done, for use on a colour card. */
+  ring?: string;
 }
 
 const SIZE = 26;
 
 /** The to-do ring. The whole 48-point square around it is the target. */
-export function Check({ done, onToggle, label }: CheckProps) {
+export function Check({ done, onToggle, label, ring }: CheckProps) {
   const { color } = useTheme();
   const scale = useRef(new Animated.Value(1)).current;
   const mounted = useRef(false);
@@ -48,7 +50,7 @@ export function Check({ done, onToggle, label }: CheckProps) {
           height: SIZE,
           borderRadius: SIZE / 2,
           borderWidth: 2,
-          borderColor: done ? color.accent : color.textFaint,
+          borderColor: done ? color.accent : (ring ?? color.textFaint),
           backgroundColor: done ? color.accent : 'transparent',
           alignItems: 'center',
           justifyContent: 'center',
