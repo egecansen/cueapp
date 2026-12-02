@@ -116,7 +116,7 @@ export function ComposeSheet({ entry, placeId, placeKind }: { entry: SheetEntry;
           />
           {/* With nothing typed there is nothing to send, so the same button puts the sheet away. */}
           {text ? (
-            <IconButton icon="send" label={t.compose.send} kind="accent" size={52} onPress={add} />
+            <IconButton icon="send" label={t.compose.send} kind="primary" size={52} onPress={add} />
           ) : (
             <IconButton icon="down" label={t.common.close} kind="field" size={52} onPress={() => closeSheet(entry.key)} />
           )}
