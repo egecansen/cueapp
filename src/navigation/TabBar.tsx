@@ -47,10 +47,10 @@ export function TabBar() {
         accessibilityLabel={label}
         style={{ flex: 1, height: TAB_BAR_HEIGHT, alignItems: 'center', justifyContent: 'center', gap: 3 }}
       >
-        <View style={{ width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? color.accentSoft : 'transparent' }}>
-          <Icon name={ICONS[id]} size={21} color={selected ? color.accentText : color.textSoft} strokeWidth={selected ? 2.3 : 2} />
+        <View style={{ width: 56, height: 30, borderRadius: 15, alignItems: 'center', justifyContent: 'center', backgroundColor: selected ? color.primary : 'transparent' }}>
+          <Icon name={ICONS[id]} size={20} color={selected ? color.onPrimary : color.textSoft} strokeWidth={selected ? 2.3 : 2} />
         </View>
-        <Txt variant="tab" numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ color: selected ? color.accentText : color.textSoft }}>
+        <Txt variant="tab" numberOfLines={1} maxFontSizeMultiplier={1.15} style={{ color: selected ? color.text : color.textSoft, fontWeight: selected ? '700' : '600' }}>
           {label}
         </Txt>
       </Tap>
@@ -70,7 +70,7 @@ export function TabBar() {
           bottom: 0,
           paddingBottom: insets.bottom,
           flexDirection: 'row',
-          backgroundColor: color.card,
+          backgroundColor: color.raised,
           borderTopWidth: StyleSheet.hairlineWidth,
           borderTopColor: color.line,
         }}
@@ -92,17 +92,17 @@ export function TabBar() {
               width: ADD_BUTTON,
               height: ADD_BUTTON,
               borderRadius: ADD_BUTTON / 2,
-              backgroundColor: color.accent,
+              backgroundColor: color.primary,
               alignItems: 'center',
               justifyContent: 'center',
               // A ring in the bar's colour, so the button reads as sitting in a notch.
               borderWidth: 4,
-              borderColor: color.card,
+              borderColor: color.raised,
             },
             shadow(2, scheme),
           ]}
         >
-          <Icon name="plus" size={28} color={color.onAccent} strokeWidth={2.6} />
+          <Icon name="plus" size={28} color={color.onPrimary} strokeWidth={2.6} />
         </Tap>
       </View>
     </View>
