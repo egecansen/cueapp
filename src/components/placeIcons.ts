@@ -1,4 +1,5 @@
 import type { PlaceIcon, PlaceKind } from '../types';
+import type { Tone } from '../theme/tokens';
 import type { IconName } from './Icon';
 
 /** Place categories, in the order the picker shows them. Their names live in the language files. */
@@ -75,4 +76,17 @@ export const KIND_ICONS: Record<PlaceKind, IconName> = {
   fuel: 'fuel',
   post: 'parcel',
   hardware: 'hammer',
+};
+
+/** The card colour of each kind of place. */
+export const KIND_TONES: Record<PlaceKind, Tone> = {
+  pharmacy: 'sage',
+  atm: 'teal',
+  bank: 'navy',
+  supermarket: 'terracotta',
+  bakery: 'mustard',
+  mall: 'lavender',
+  fuel: 'charcoal',
+  post: 'plum',
+  hardware: 'charcoal',
 };
