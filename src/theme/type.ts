@@ -16,7 +16,13 @@ const TABULAR: TextStyle['fontVariant'] = ['tabular-nums'];
 
 export const type = {
   /** The screen title. */
-  display: { fontFamily: ROUNDED, fontSize: 32, lineHeight: 38, fontWeight: '700', letterSpacing: -0.4 },
+  display: { fontFamily: ROUNDED, fontSize: 34, lineHeight: 40, fontWeight: '800', letterSpacing: -0.8 },
+  /** The day of the month at the top of To do. */
+  hero: { fontFamily: ROUNDED, fontSize: 84, lineHeight: 84, fontWeight: '800', letterSpacing: -3, fontVariant: TABULAR },
+  /** The month under it. */
+  month: { fontFamily: ROUNDED, fontSize: 30, lineHeight: 34, fontWeight: '500', letterSpacing: 0.5 },
+  /** Titles on colour cards. */
+  cardTitle: { fontFamily: ROUNDED, fontSize: 24, lineHeight: 28, fontWeight: '700', letterSpacing: -0.4 },
   /** Sheet titles and empty states. */
   title: { fontFamily: ROUNDED, fontSize: 22, lineHeight: 28, fontWeight: '700', letterSpacing: -0.2 },
   /** Section headings above a card. */
@@ -29,7 +35,7 @@ export const type = {
   caption: { fontSize: 12.5, lineHeight: 16, fontWeight: '500' },
   button: { fontSize: 16.5, lineHeight: 22, fontWeight: '600' },
   /** The time on a nudge row. */
-  clock: { fontFamily: ROUNDED, fontSize: 24, lineHeight: 28, fontWeight: '700', fontVariant: TABULAR, letterSpacing: -0.2 },
+  clock: { fontFamily: ROUNDED, fontSize: 30, lineHeight: 34, fontWeight: '700', fontVariant: TABULAR, letterSpacing: -0.6 },
   /** A time inside running text or a pill. */
   time: { fontSize: 14, lineHeight: 18, fontWeight: '600', fontVariant: TABULAR },
   tab: { fontSize: 11, lineHeight: 14, fontWeight: '600' },

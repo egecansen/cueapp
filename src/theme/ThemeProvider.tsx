@@ -6,7 +6,7 @@ import { useStore } from '../store/store';
 import { applyNativeScheme, paintRoot, useSystemScheme } from './systemScheme';
 import { themeFor, type Theme } from './tokens';
 
-const ThemeContext = createContext<Theme>(themeFor('light', 'blue'));
+const ThemeContext = createContext<Theme>(themeFor('light', 'terracotta'));
 
 export function ThemeProvider({ children }: { children: ReactNode }) {
   const preference = useStore((s) => s.settings.theme);

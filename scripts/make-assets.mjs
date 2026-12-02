@@ -6,10 +6,11 @@ import { fileURLToPath } from 'node:url';
 const require = createRequire(import.meta.url);
 const sharp = require(process.env.SHARP_PATH ?? 'sharp');
 
-// The default accent as it appears on light and on dark (see ACCENTS.blue in src/theme/tokens.ts).
-const BLUE = '#3F6AE0';
-const BLUE_ON_DARK = '#8FB2FF';
-const WHITE = '#FFFFFF';
+// Ink, paper and the default accent (see src/theme/tokens.ts).
+const INK = '#1D1B18';
+const PAPER = '#F2EEE7';
+const ACCENT = '#BF4E2E';
+const ACCENT_ON_DARK = '#F08C6E';
 const out = (name) => fileURLToPath(new URL(`../assets/${name}`, import.meta.url));
 
 /**
@@ -40,15 +41,15 @@ function canvas({ size, fill, background, ring, dot }) {
 
 const jobs = [
   // iOS and store icon: no transparency allowed.
-  ['icon.png', canvas({ size: 1024, fill: 0.56, background: BLUE, ring: WHITE, dot: WHITE })],
+  ['icon.png', canvas({ size: 1024, fill: 0.56, background: INK, ring: PAPER, dot: ACCENT_ON_DARK })],
   // Android adaptive icon: launchers crop to the middle two thirds.
-  ['android-icon-foreground.png', canvas({ size: 1024, fill: 0.4, ring: WHITE, dot: WHITE })],
+  ['android-icon-foreground.png', canvas({ size: 1024, fill: 0.4, ring: PAPER, dot: ACCENT_ON_DARK })],
   ['android-icon-monochrome.png', canvas({ size: 1024, fill: 0.4, ring: '#FFFFFF', dot: '#FFFFFF' })],
-  ['splash-icon.png', canvas({ size: 512, fill: 0.86, ring: BLUE, dot: BLUE })],
-  ['splash-icon-dark.png', canvas({ size: 512, fill: 0.86, ring: BLUE_ON_DARK, dot: BLUE_ON_DARK })],
+  ['splash-icon.png', canvas({ size: 512, fill: 0.86, ring: INK, dot: ACCENT })],
+  ['splash-icon-dark.png', canvas({ size: 512, fill: 0.86, ring: PAPER, dot: ACCENT_ON_DARK })],
   // Android status-bar icon: white on transparent, the system tints it.
   ['notification-icon.png', canvas({ size: 96, fill: 0.92, ring: '#FFFFFF', dot: '#FFFFFF' })],
-  ['favicon.png', canvas({ size: 96, fill: 0.7, background: BLUE, ring: WHITE, dot: WHITE })],
+  ['favicon.png', canvas({ size: 96, fill: 0.7, background: INK, ring: PAPER, dot: ACCENT_ON_DARK })],
 ];
 
 for (const [name, svg] of jobs) {
