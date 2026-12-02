@@ -1,0 +1,7 @@
+{
+  "ios": {
+    "NSLocationWhenInUseUsageDescription": "Cue, bir yer kaydederken haritada nerede olduğunu göstermek için konumunu kullanır.",
+    "NSLocationAlwaysAndWhenInUseUsageDescription": "Cue, kaydettiğin bir yere vardığında görevlerini hatırlatabilmek için konumunu arka planda kontrol eder. Konumun bu telefondan dışarı çıkmaz.",
+    "NSLocationAlwaysUsageDescription": "Cue, kaydettiğin bir yere vardığında görevlerini hatırlatabilmek için konumunu arka planda kontrol eder. Konumun bu telefondan dışarı çıkmaz."
+  }
+}

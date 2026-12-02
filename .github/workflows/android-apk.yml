@@ -1,0 +1,129 @@
+# Builds an installable Android APK and publishes it under Releases.
+#
+# - Every push to main (or Actions > Android APK > Run workflow) refreshes the
+#   "Latest build" pre-release. Use it to try a change on your own phone.
+# - A tag like v1.2.0 makes a numbered release. That is the one to share:
+#   https://github.com/egecansen/cueapp/releases/latest/download/cue.apk
+#   always points at the newest numbered release.
+#
+# Signing: with the ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD
+# secrets set (see README), every APK is signed with your own key, so new
+# versions install over old ones. Without them, main builds fall back to the
+# shared Expo debug key (fine for your own phone) and tag builds stop, so an
+# APK signed with a public key is never the one handed out.
+name: Android APK
+
+on:
+  workflow_dispatch:
+  push:
+    branches: [main]
+    tags: ['v*']
+
+permissions:
+  contents: write
+
+concurrency:
+  group: android-apk-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  build:
+    name: Build installable APK
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    steps:
+      - uses: actions/checkout@v7
+
+      - uses: actions/setup-node@v7
+        with:
+          node-version: 22
+
+      - uses: actions/setup-java@v6
+        with:
+          distribution: temurin
+          java-version: 17
+
+      - name: Stop early if a tag build has no signing key
+        if: github.ref_type == 'tag'
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          if [ -z "$KEYSTORE_BASE64" ] || [ -z "$KEYSTORE_PASSWORD" ]; then
+            echo "::error::Numbered releases are what friends install, so they must be signed with your own key. Add the ANDROID_KEYSTORE_BASE64 and ANDROID_KEYSTORE_PASSWORD secrets (README: Signing key), then re-run this job."
+            exit 1
+          fi
+
+      - name: Install dependencies
+        run: npm ci
+
+      - name: Type-check and unit tests
+        run: |
+          npm run typecheck
+          npm test
+
+      # Android refuses to install an update with a lower versionCode, so each build gets
+      # the run number (always rising). A tag like v1.2.0 also sets the visible version.
+      - name: Stamp the version
+        run: |
+          node -e '
+            const fs = require("fs");
+            const cfg = JSON.parse(fs.readFileSync("app.json", "utf8"));
+            cfg.expo.android.versionCode = Number(process.env.GITHUB_RUN_NUMBER);
+            if (process.env.GITHUB_REF_TYPE === "tag") cfg.expo.version = process.env.GITHUB_REF_NAME.replace(/^v/, "");
+            fs.writeFileSync("app.json", JSON.stringify(cfg, null, 2) + "\n");
+            console.log(`version ${cfg.expo.version}, versionCode ${cfg.expo.android.versionCode}`);
+          '
+
+      - name: Generate the Android project
+        run: npx expo prebuild --platform android --no-install
+
+      # arm64 covers practically every phone from the last several years and keeps the build short.
+      - name: Build the release APK
+        working-directory: android
+        run: ./gradlew assembleRelease -PreactNativeArchitectures=arm64-v8a --no-daemon --stacktrace
+
+      - name: Sign the APK
+        env:
+          KEYSTORE_BASE64: ${{ secrets.ANDROID_KEYSTORE_BASE64 }}
+          KEYSTORE_PASSWORD: ${{ secrets.ANDROID_KEYSTORE_PASSWORD }}
+        run: |
+          APK=android/app/build/outputs/apk/release/app-release.apk
+          if [ -n "$KEYSTORE_BASE64" ] && [ -n "$KEYSTORE_PASSWORD" ]; then
+            printf '%s' "$KEYSTORE_BASE64" | base64 --decode --ignore-garbage > "$RUNNER_TEMP/cue.p12"
+            TOOLS="$ANDROID_HOME/build-tools/$(ls "$ANDROID_HOME/build-tools" | sort -V | tail -1)"
+            "$TOOLS/apksigner" sign --ks "$RUNNER_TEMP/cue.p12" --ks-type PKCS12 --ks-key-alias cue \
+              --ks-pass env:KEYSTORE_PASSWORD --key-pass env:KEYSTORE_PASSWORD --out cue.apk "$APK"
+            rm -f "$RUNNER_TEMP/cue.p12"
+            "$TOOLS/apksigner" verify --print-certs cue.apk
+            echo "SIGNED_WITH=own" >> "$GITHUB_ENV"
+          else
+            cp "$APK" cue.apk
+            echo "::warning::No signing key in the repository secrets, so this APK is signed with the shared Expo debug key. Fine for your own phone; don't hand it out."
+            echo "SIGNED_WITH=debug" >> "$GITHUB_ENV"
+          fi
+
+      - uses: actions/upload-artifact@v7
+        with:
+          name: cue-apk
+          path: cue.apk
+
+      - name: Publish under Releases
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          if [ "${GITHUB_REF_TYPE}" = "tag" ]; then
+            # A release made by hand on GitHub's Releases page already exists: add the APK to it.
+            if gh release view "${GITHUB_REF_NAME}" >/dev/null 2>&1; then
+              gh release upload "${GITHUB_REF_NAME}" cue.apk --clobber
+            else
+              gh release create "${GITHUB_REF_NAME}" cue.apk --title "Cue ${GITHUB_REF_NAME}" --generate-notes
+            fi
+          else
+            NOTES="Built from ${GITHUB_SHA}."
+            if [ "${SIGNED_WITH}" = "debug" ]; then
+              NOTES="${NOTES} Signed with the shared Expo debug key: for your own phone only."
+            fi
+            gh release delete latest --yes --cleanup-tag || true
+            gh release create latest cue.apk --prerelease --title "Latest build" --notes "${NOTES}" --target "${GITHUB_SHA}"
+          fi
