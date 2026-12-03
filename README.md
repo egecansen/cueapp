@@ -10,7 +10,8 @@ A to-do list that reminds you by time and by place. One codebase for Android and
 - **A calm To do tab**: today's date in large type, the next reminder on its own card (tick it there or tap to open), and a seven-day strip. Tap a day to see only what is due then.
 - **A colour for every place.** Each saved place gets its own card colour, chosen when you save it and changeable later; kinds of place have fixed colours.
 - **Light, dark or automatic theme, and five accent colours** (terracotta, plum, teal, forest, indigo) for ticks, switches and today's date. Main buttons stay ink black (paper white in dark mode).
-- Your lists stay on the phone. There is no account and no server. The one thing that leaves the device is the rough area you are in, sent to OpenStreetMap to find spots for "any pharmacy" and the like (see below).
+- **Update notice** (Android): when a newer release is out, Settings says so with a Download button, and a dot appears on the Settings tab.
+- Your lists stay on the phone. There is no account and no server. Two things leave the device: the rough area you are in, sent to OpenStreetMap to find spots for "any pharmacy" and the like (see below), and, on Android, a question to GitHub at most twice a day about whether a newer version is out.
 
 ## Built for one hand
 
@@ -66,7 +67,9 @@ Without the secrets, builds from `main` use the Expo template's shared debug key
 1. Make a numbered release. Either push a tag (`git tag v1.2.0 && git push origin v1.2.0`), or on GitHub go to **Releases > Draft a new release**, type a new tag such as `v1.2.0` and publish. The workflow builds the APK and attaches it to that release.
 2. Once the build is done, send this link. It always points at the newest numbered release: `https://github.com/egecansen/cueapp/releases/latest/download/cue.apk`
 3. On their phone: open the link, then open the downloaded file. Android asks them to allow the browser to install apps. Play Protect may warn that the app is unknown; **Install anyway** continues.
-4. For an update, make the next numbered release (`v1.3.0`). They open the same link and install over the old version. Their lists stay.
+4. For an update, make the next numbered release (`v1.3.0`). They open the same link and install over the old version. Their lists stay. From 1.3.0 on, the app tells them itself: within about 12 hours of the APK being attached, Settings shows "Cue 1.3.0 is out" with a Download button, and the Settings tab gets a dot.
+
+The `version` in `app.json` is the number of the *next* release. A tag build replaces it with the tag; builds from `main` keep it. Keep it ahead of the newest release, or your own phone (running a `main` build) will be told to update to an older-numbered release.
 
 Android is starting to require that apps installed on certified phones are registered by a verified developer. Since 30 September 2026 this applies in Brazil, Indonesia, Singapore and Thailand, and Google plans to roll it out worldwide in 2027. Registering needs the package name and the signing key above. A free "limited distribution" account covers a small circle of devices without an ID check. See [developer.android.com/developer-verification](https://developer.android.com/developer-verification).
 
@@ -103,6 +106,7 @@ These are the behaviours that only a real phone can prove. None of them has been
 | 11 | Settings > Language > Türkçe. | The whole app switches at once. Notifications scheduled from then on, their Done and Snooze buttons and (on Android) the notification channel names are in Turkish. |
 | 12 | Settings > Theme and Colour. | The whole app follows, including the date and time pickers. Ticks, switches and today's date take the colour; main buttons stay black (white in dark mode). |
 | 13 | Swipe a task right, then another left. Pull a sheet down by its handle. On Android, use the back gesture with a sheet open. | Done, deleted (each with Undo), sheet closed, sheet closed. |
+| 17 | With a release newer than the installed version out, open the app. | Settings shows "Cue x.y.z is out" and the Settings tab has a dot. Download opens the APK in the browser. After installing it, both are gone. |
 
 ## How the alerts work, and their limits
 
@@ -151,8 +155,9 @@ On Android the system date and time dialogs follow the phone's language (or the 
 - **Google Play** wants an App Bundle (`.aab`) signed with an upload key, not the APK above. `npx eas-cli@latest build -p android --profile production` makes one. A new personal Play Console account must also run a closed test with at least 12 testers for 14 days before the app can go public. An internal test (up to 100 testers, no review wait) works from day one.
 - **Map tiles**: the place picker loads OpenStreetMap's public tiles, which are for light use only. Switch `TILE_URL` in `src/components/MapPicker.tsx` to a provider with terms for apps.
 - **Nearby lookups**: the public Overpass servers are fine for personal use. For many users, run your own instance or use a paid one, and change `ENDPOINTS` in `src/lib/nearby.ts`.
+- **The update notice** must go: Google Play does not allow an app to point people to updates from outside Play. Set `UPDATE_CHECK` in `src/lib/updates.ts` to false for a Play build.
 - **Background location** is reviewed by both stores. Google Play asks for a declaration and a short video; Apple asks why "Always" is needed. The reason is arrival alerts, and the strings in `app.json` and `locales/tr.json` say so.
-- A privacy policy. It can be short: no data leaves the device.
+- A privacy policy. It can be short: lists never leave the device, and the only requests are the two described above.
 
 ## Project layout
 
@@ -168,6 +173,8 @@ src/
     kinds.ts               pure: kinds of place, OSM query and parsing, which spots to watch (tested)
     nearby.ts              looks spots up on OpenStreetMap and caches the areas
     grouping.ts            pure: the To do tab's sections                                (tested)
+    release.ts             pure: reading GitHub's latest release, comparing versions     (tested)
+    updates.ts             asks GitHub whether a newer release is out (Android only)
     notifications.ts       expo-notifications: channels, buttons, reconcile
     geofencing.ts          expo-location geofences: saved places, nearby spots, the refresh circle
     responses.ts           what a tap or button press on a notification does

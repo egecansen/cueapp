@@ -362,12 +362,16 @@ export const en = {
     spotsWatched: (n: number) => `${plural(n, 'nearby spot', 'nearby spots')} watched`,
     data: 'Your data',
     dataNote:
-      'Your lists stay on this phone. Cue has no account and no server. To find nearby spots for "any pharmacy" and the like, it asks OpenStreetMap about the 2 km square you are in.',
+      'Your lists stay on this phone. Cue has no account and no server. To find nearby spots for "any pharmacy" and the like, it asks OpenStreetMap about the 2 km square you are in. On Android it also asks GitHub, at most twice a day, whether a newer version is out.',
     clearCompleted: 'Clear completed tasks',
     eraseAll: 'Erase everything',
     eraseTitle: 'Erase everything?',
     eraseBody: 'All tasks, places and nudges are removed from this phone. This cannot be undone.',
     version: (v: string) => `Cue ${v}`,
+    updateTitle: (v: string) => `Cue ${v} is out`,
+    updateBody: 'Download it and install it over this one. Your lists stay.',
+    updateAction: 'Download',
+    updateBadge: 'new version available',
     previewNote: 'Preview with sample data. Nothing you change here is saved.',
   },
 };
