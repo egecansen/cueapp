@@ -10,6 +10,7 @@ import { useT } from './src/i18n';
 import { KeyboardRoot } from './src/lib/keyboard';
 import { refreshPermissions } from './src/lib/permissions';
 import { startAutoSync, syncNow } from './src/lib/sync';
+import { checkForUpdate } from './src/lib/updates';
 import { Tabs } from './src/navigation/Tabs';
 import { SheetHost } from './src/sheets/SheetHost';
 import { useStore, whenHydrated } from './src/store/store';
@@ -34,7 +35,10 @@ export default function App() {
   // may have changed in system settings meanwhile).
   useEffect(() => {
     if (!hydrated) return;
-    const refresh = () => void refreshPermissions().then(syncNow);
+    const refresh = () => {
+      void refreshPermissions().then(syncNow);
+      void checkForUpdate();
+    };
     startAutoSync();
     refresh();
     const subscription = AppState.addEventListener('change', (state) => {

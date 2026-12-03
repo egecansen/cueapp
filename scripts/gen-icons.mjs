@@ -15,7 +15,7 @@ const MAP = {
   list: 'list-todo', map: 'map', pencil: 'pencil', info: 'info', warning: 'triangle-exclamation-point', undo: 'undo-2',
   note: 'text-align-start', enter: 'corner-down-left', minus: 'minus', snooze: 'alarm-clock', vibrate: 'vibrate', send: 'arrow-up',
   globe: 'globe', palette: 'palette', shield: 'shield-check', swatch: 'droplet',
-  banknote: 'banknote', croissant: 'croissant', hammer: 'hammer',
+  banknote: 'banknote', croissant: 'croissant', hammer: 'hammer', download: 'download',
   // places
   cart: 'shopping-cart', bag: 'shopping-bag', store: 'store', home: 'house', work: 'briefcase', building: 'building', pill: 'pill',
   gym: 'dumbbell', coffee: 'coffee', food: 'utensils', school: 'graduation-cap', fuel: 'fuel', bank: 'landmark', parcel: 'package',
