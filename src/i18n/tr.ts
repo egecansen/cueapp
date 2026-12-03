@@ -342,12 +342,16 @@ export const tr: Dict = {
     spotsWatched: (n) => `Yakında ${n} nokta izleniyor`,
     data: 'Verilerin',
     dataNote:
-      'Listelerin bu telefonda kalır. Cue\'nun hesabı ya da sunucusu yok. "Herhangi bir eczane" gibi seçenekler için yakındaki yerleri bulurken OpenStreetMap\'e yalnızca içinde bulunduğun 2 km\'lik kareyi sorar.',
+      'Listelerin bu telefonda kalır. Cue\'nun hesabı ya da sunucusu yok. "Herhangi bir eczane" gibi seçenekler için yakındaki yerleri bulurken OpenStreetMap\'e yalnızca içinde bulunduğun 2 km\'lik kareyi sorar. Android\'de ayrıca yeni bir sürüm çıkıp çıkmadığını günde en fazla iki kez GitHub\'a sorar.',
     clearCompleted: 'Tamamlanan görevleri temizle',
     eraseAll: 'Her şeyi sil',
     eraseTitle: 'Her şey silinsin mi?',
     eraseBody: 'Tüm görevler, yerler ve dürtmeler bu telefondan silinir. Bu işlem geri alınamaz.',
     version: (v) => `Cue ${v}`,
+    updateTitle: (v) => `Yeni sürüm çıktı: Cue ${v}`,
+    updateBody: 'İndir ve bu sürümün üzerine yükle. Listelerin kaybolmaz.',
+    updateAction: 'İndir',
+    updateBadge: 'yeni sürüm var',
     previewNote: 'Örnek verilerle önizleme. Burada yaptığın değişiklikler kaydedilmez.',
   },
 };
