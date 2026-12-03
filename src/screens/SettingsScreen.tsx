@@ -15,6 +15,7 @@ import { requestExactAlarms, requestLocationAlways, requestNotifications, usePer
 import { CHANNEL, ID_PREFIX } from '../lib/plan';
 import { requestSync, useSyncStatus } from '../lib/sync';
 import { showToast } from '../lib/toast';
+import { openDownload, useUpdate } from '../lib/updates';
 import { openSheet } from '../sheets/store';
 import { useStore } from '../store/store';
 import { useTheme } from '../theme/ThemeProvider';
@@ -80,11 +81,16 @@ export function SettingsScreen() {
       },
     });
 
+  const update = useUpdate((s) => s.available);
+
   const askButton = (onPress: () => void) => <Button small kind="tinted" label={t.common.allow} onPress={onPress} />;
 
   return (
     <TabScreen title={t.settings.title}>
       {IS_PREVIEW ? <Banner tone="accent" icon="info" title={t.places.previewTitle} body={t.settings.previewNote} /> : null}
+      {update ? (
+        <Banner tone="accent" icon="download" title={t.settings.updateTitle(update)} body={t.settings.updateBody} action={{ label: t.settings.updateAction, onPress: openDownload }} />
+      ) : null}
 
       <Section title={t.settings.appearance}>
         <Block label={t.settings.theme}>
